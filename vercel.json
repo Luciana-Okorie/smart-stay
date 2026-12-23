@@ -4,11 +4,20 @@
   "buildCommand": "bash deploy/vercel.sh",
   "outputDirectory": "out",
   "functions": {
-    "api/backend.py": { "includeFiles": "{core,stays}/**", "maxDuration": 30 }
+    "api/backend.py": {
+      "includeFiles": "{core,stays}/**",
+      "maxDuration": 30
+    }
   },
   "rewrites": [
-    { "source": "/api", "destination": "/api/backend?route=api" },
-    { "source": "/api/:path*", "destination": "/api/backend?route=api/:path*" },
+    {
+      "source": "/api",
+      "destination": "/api/backend?route=api"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/backend?route=api/:path*"
+    },
     {
       "source": "/hotels/:path*",
       "destination": "/api/backend?route=hotels/:path*"
@@ -25,5 +34,6 @@
       "source": "/static/admin/:path*",
       "destination": "/api/backend?route=static/admin/:path*"
     }
-  ]
+  ],
+  "trailingSlash": false
 }

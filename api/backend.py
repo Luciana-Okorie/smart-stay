@@ -2,7 +2,7 @@
 import os
 from urllib.parse import parse_qs, unquote
 os.environ["VERCEL"] = "1"
-from core.wsgi import application
+from core.wsgi import application as django_app
 from django.conf import settings
 
 if settings.CATALOG_ONLY:
@@ -14,11 +14,14 @@ if settings.CATALOG_ONLY:
 
 def app(environ, start_response):
     path = environ.get("PATH_INFO", "/")
-    if path.rstrip("/") == "/api/backend":
+    if path.rstrip("/") in ("/api/backend", "/api/backend.py", "/backend", "/backend.py", ""):
         route = parse_qs(environ.get("QUERY_STRING", "")).get("route", ["api"])[-1]
         path = "/" + unquote(route).strip("/")
     if not path.startswith("/static/"):
         path = path.rstrip("/") + "/"
     environ["PATH_INFO"] = path
     environ["SCRIPT_NAME"] = ""
-    return application(environ, start_response)
+    return django_app(environ, start_response)
+
+
+application = app
