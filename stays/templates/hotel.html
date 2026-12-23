@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<header style="background-image:linear-gradient(0deg,#051921da,transparent 95%),url('/{% if single %}{{ rooms.0.photo }}{% else %}{{ h.photo }}{% endif %}.jpg')">
+{% if h.logo %}<img style="display:block;width:100px;height:70px;object-fit:contain" alt="{{h.name}}" src="{{h.logo}}">{% endif %}<small>{{ h.area }} &nbsp; / &nbsp; {{ h.city }}</small>
+<h1>{{ h.name }}{% if single %} · {{ rooms.0.name }}{% endif %}</h1>
+<p>{% if single %}{{ rooms.0.story }}{% else %}{{ h.story|default:h.perks }}{% endif %}</p>
+<a class="gold" href="/?stay={{h.id}}&room={{rooms.0.name}}&tour=1">Step inside in 3D ↗</a>
+</header>
+<main>
+<div class="links"><a href="/hotels/{{h.id}}/#rooms">Suites & rooms</a>
+{% for item in services %}{% ifchanged item.category %}<a href="#{{item.category|slugify}}">{{item.category}}</a>{% endifchanged %}{% endfor %}
+<a href="#requests">Concierge</a>{% if manager %}<a href="/desk/{{h.id}}/">Hotel desk ↗</a>{% endif %}</div>
+{% if h.video %}<video controls muted playsinline preload="none" style="width:100%" poster="/{{h.photo}}.jpg" src="{{h.video}}"></video>{% endif %}
+<section id="rooms"><small>01 &nbsp; / &nbsp; THE RESIDENCES</small>
+<h2>{% if single %}Inside the {{rooms.0.name}}{% else %}Choose your room{% endif %}</h2>
+<p>{{h.perks}} · Ask the concierge about accessibility and included benefits before booking.</p>
+<div class="grid">{% for r in rooms %}
+<article><img alt="Illustrative {{r.name}} interior" src="/{{r.photo}}.jpg">
+<div><small>ROOM {{r.number}} · {{r.size}} M² · {{r.people}} GUESTS</small>
+<h3><a href="/hotels/{{h.id}}/rooms/{{r.name|lower}}/">{{r.name}} ↗</a></h3>
+<p>{{r.story}}</p><b>${{r.rate}} / night</b>
+<p><a href="/?stay={{h.id}}&room={{r.name}}&tour=1">Virtual tour</a> &nbsp; <a href="/?stay={{h.id}}&room={{r.name}}">Check dates →</a></p></div></article>
+{% endfor %}</div></section>
+<section><small>02 &nbsp; / &nbsp; AT THE HOTEL</small><h2>Make a day of it</h2>
+<label for="finder">Search the concierge catalogue</label>
+<input type="search" id="finder" placeholder="Try an anniversary dinner, spa or airport pickup">
+<p id="matches" role="status"></p>
+<div id="catalogue" class="grid">{% for item in services %}
+<article {% ifchanged item.category %}id="{{item.category|slugify}}"{% endifchanged %}><div>
+<small>{{item.category}}</small><h3>{{item.title}}</h3>
+<p>{{item.description}}</p>
+{% if item.price %}<p><a href="/?stay={{h.id}}&extra={{item.pk}}">Add to a stay · ${{item.price}} →</a></p>{% endif %}
+<a href="#requests" data-service="{{item.pk}}">Request separately ↘</a>
+</div></article>{% endfor %}</div></section>
+<section id="requests"><small>03 &nbsp; / &nbsp; PERSONAL CONCIERGE</small><h2>How can we help?</h2>
+<p>Demo requests go to this property's local desk. A request does not reserve a time or collect payment.</p>
+{% if user.is_authenticated %}
+<div class="grid"><form method="post" action="#requests">{% csrf_token %}
+<label>Service<select name="service"><option value="">Personal concierge</option>{% for item in services %}<option value="{{item.id}}">{{item.title}}</option>{% endfor %}</select></label>
+{{form.as_p}}<button>Send request</button></form>
+<div><h3>Your requests</h3>{% for r in requests %}<p>{{r.service}} · {{r.when}} UTC · <b>{{r.status}}</b>{% if r.voucher %} · ${{r.voucher.value}} stay credit {% if r.voucher.booking_id %}used{% else %}available at checkout{% endif %}{% endif %}</p>{% empty %}Your updates will appear here.{% endfor %}</div></div>
+{% else %}<a class="gold" href="/?stay={{h.id}}&contact=1">Sign in to request →</a>{% endif %}</section>
+</main>
+<script>
+const finder=document.querySelector('#finder');
+function recommend(){
+ const synonyms={spa:"massage",restaurant:"dinner",transfer:"pickup",romantic:"anniversary",birthday:"dinner",wedding:"weddings",kids:"family",work:"meeting"};
+ const terms=(finder.value.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(t=>!['the','and','for','can','you','with','want','our','book','please','would','like'].includes(t)).map(t=>synonyms[t]||t);
+ let count=0;
+ for(const card of document.querySelectorAll('#catalogue article')){
+ const words=card.textContent.toLowerCase();
+ const score=terms.filter(term=>words.includes(term)).length;
+ card.hidden=terms.length>0&&!score;
+ card.style.order=-score;
+ if(!card.hidden)count++;
+ }
+ document.querySelector('#matches').textContent=count?count+' available listings. Confirm times with the concierge.':'No matching listing. Send a personal request below.';
+}
+finder.oninput=recommend;
+document.querySelectorAll('.links a').forEach(link=>link.addEventListener('click',()=>{finder.value='';recommend()}));
+const key='request-{{h.id}}', select=document.querySelector('[name=service]');
+function choose(value){if(select)select.value=value;else sessionStorage.setItem(key,value)}
+document.querySelectorAll('[data-service]').forEach(a=>a.onclick=()=>choose(a.dataset.service))
+if(select&&sessionStorage.getItem(key)){choose(sessionStorage.getItem(key));sessionStorage.removeItem(key)}
+</script>
+{% endblock %}

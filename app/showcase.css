@@ -1,0 +1,162 @@
+body:has(.showcase) {
+  background: #fbf8f1;
+  color: #102d32;
+}
+body:has(.showcase) header .brand {
+  font: 26px Georgia;
+  letter-spacing: 0.19em;
+}
+.showcase {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  background: #102d32;
+  color: white;
+}
+.houseMenu,
+.coverActions,
+.slideControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 55px);
+  flex-wrap: wrap;
+}
+.houseMenu {
+  font: 15px Georgia;
+  padding: 16px 3%;
+  color: #fff9eb;
+}
+.showcase a,
+.houseEdit a {
+  color: inherit;
+  text-decoration: none;
+}
+.houseMenu a:last-child {
+  color: #f7d299;
+}
+.houseMenu a:hover,
+.houseEdit a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.cover {
+  position: relative;
+  background-size: cover;
+  background-position: center 55%;
+  min-height: clamp(480px, 68svh, 820px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 70px 5% 120px;
+}
+.cover h1 {
+  font: normal clamp(46px, 8.3vw, 140px)/1.05 Georgia;
+  letter-spacing: -0.05em;
+  margin: 20px 0 36px;
+  color: white;
+}
+.coverActions {
+  gap: 14px;
+}
+.coverActions > * {
+  padding: 16px 25px;
+  border: 1px solid #fff9;
+  font-size: 15px;
+  color: white;
+  background: #102d3255;
+}
+.coverActions a,
+.coverActions button:hover {
+  background: #f3dfb8;
+  color: #102d32;
+  border-color: #f3dfb8;
+}
+.slideControls {
+  position: absolute;
+  bottom: 65px;
+  right: 5%;
+  gap: 18px;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+}
+.slideControls button {
+  font-size: 24px;
+  color: white;
+  padding: 7px;
+}
+#reserve {
+  scroll-margin-top: 60px;
+}
+main:has(.showcase) .collectionNav {
+  padding: 32px 0;
+}
+.houseEdit {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 6%;
+  padding: 6% 4%;
+  background: #efe8da;
+  margin: 36px 0 64px;
+  scroll-margin-top: 24px;
+}
+.houseEdit small {
+  color: #755729;
+  line-height: 1.7;
+}
+.houseEdit h2 {
+  font: normal clamp(39px, 5vw, 80px)/1.04 Georgia;
+  letter-spacing: -0.05em;
+}
+.houseEdit details {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #bdb4a3;
+  border-radius: 0;
+  padding: 18px 0;
+  margin: 0;
+}
+.houseEdit summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 22px Georgia;
+  cursor: pointer;
+}
+.houseEdit summary span {
+  font: 14px Arial;
+  white-space: nowrap;
+}
+.houseEdit a {
+  border-bottom: 1px solid;
+  padding-bottom: 4px;
+}
+@media (max-width: 760px) {
+  .houseMenu {
+    padding: 15px 10px;
+    font-size: 14px;
+    gap: 12px 18px;
+  }
+  .cover {
+    min-height: 420px;
+    padding: 45px 4% 116px;
+  }
+  .coverActions > * {
+    padding: 13px 10px;
+    font-size: 13px;
+  }
+  .slideControls {
+    right: 0;
+    left: 0;
+    bottom: 49px;
+  }
+  .houseEdit {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 32px 6%;
+  }
+  .houseEdit summary {
+    font-size: 19px;
+  }
+}

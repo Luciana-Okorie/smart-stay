@@ -1,0 +1,110 @@
+.discovery {
+  background:
+    linear-gradient(95deg, #08242ce0, #10293220),
+    url("/1540541338287-41700207dee6.jpg") center 55% / cover;
+  color: white;
+  padding: clamp(46px, 6vw, 94px) 6% 108px;
+  border-radius: 18px;
+}
+.discovery h1 {
+  font: normal clamp(52px, 7vw, 107px)/1.03 Georgia;
+  letter-spacing: -0.06em;
+  margin: 22px 0 12px;
+}
+.discovery p {
+  font-size: clamp(16px, 1.45vw, 22px);
+  color: white;
+  line-height: 1.5;
+  margin: 0 0 26px;
+}
+.discovery > div,
+.reviewBar,
+.matchRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.discovery button {
+  border: 1px solid #ffffffa6;
+  padding: 13px 18px;
+  border-radius: 40px;
+  background: #10293285;
+  color: white;
+}
+.discovery button:first-child,
+.discovery button:hover {
+  background: #ffeac2;
+  color: #102932;
+  border-color: #ffeac2;
+}
+.reviewBar {
+  background: #112f37;
+  color: #fff;
+  padding: 11px 5%;
+  justify-content: center;
+  font-size: 13px;
+}
+.reviewBar button {
+  color: #ffe1ad;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.matchRow {
+  padding: 12px 0;
+  border-top: 1px solid #d6d5c9;
+  width: 100%;
+  text-align: left;
+}
+.matchRow img {
+  width: 74px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.matchRow b {
+  margin-left: auto;
+}
+.tripBubble {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  background: #f6f0e5;
+  padding: 15px;
+  border-radius: 12px;
+}
+.tripBubble strong {
+  display: block;
+  color: #14554b;
+  margin-bottom: 7px;
+}
+#results {
+  scroll-margin-top: 18px;
+}
+main:not(:has(.discovery)) #reserve {
+  margin: 10px auto 24px;
+}
+@media (max-width: 760px) {
+  .discovery {
+    padding: 35px 6% 68px;
+  }
+  .discovery button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .discovery small {
+    letter-spacing: 1.5px;
+  }
+  .discovery > div {
+    gap: 8px;
+  }
+  .reviewBar {
+    font-size: 12px;
+  }
+  #results {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header nav {
+    gap: 12px;
+  }
+}

@@ -1,0 +1,17 @@
+node_modules/
+.venv/
+.next/
+.env*
+*.sqlite3*
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+out/
+packages/
+.previous-demo/
+application/Application.txt
+application/*.zip
+application/*.html
+*.pem
+*.key

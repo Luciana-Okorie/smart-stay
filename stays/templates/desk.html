@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+<main><small>Hotel operations · {{h.name}}</small><h1>Front desk</h1>
+<div class="grid">
+<article><div>Active booked value<h3>${{value}}</h3>{{bookings|length}} stays · simulated</div></article>
+<article><div>Rooms booked today<h3>{{occupied}} / 3</h3>By scheduled stay dates</div></article>
+<article><div>Tour-assisted value<h3>${{assisted}}</h3>Same session and room within 24 hours</div></article>
+</div>
+<details><summary>Virtual tour activity</summary><p>{{assisted_count}} active tour-assisted bookings · {{views}} tour opens. Repeat opens count separately.</p>{% for t in tours %}<p>{{t.room}} · {{t.views}} opens · {{t.duration}} recorded seconds</p>{% empty %}No tours yet.{% endfor %}</details>
+<section id="calendar"><small>Confirmed stays · excludes temporary holds</small><h2>Room calendar</h2>
+<div class="links"><a href="?week={{previous|date:'Y-m-d'}}#calendar">← Previous week</a><a href="?today=1#calendar">Today</a><a href="?week={{following|date:'Y-m-d'}}#calendar">Next week →</a></div>
+<div style="overflow:auto"><table style="width:100%;text-align:center;border-spacing:5px"><thead><tr><th>Room</th>{% for d in days %}<th>{{d|date:"D d M"}}</th>{% endfor %}</tr></thead><tbody>
+{% for name,num,cells in calendar %}<tr><th>{{name}} {{num}}</th>{% for b in cells %}{% if b %}<td style="background:#173f3c;color:white;padding:14px"><a href="#stay-{{b.pk}}">{{b.extras.stage|default:"Reserved"}}</a></td>{% else %}<td style="background:#eee7d6;padding:14px">Open</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+<section><h2>Service requests</h2><div class="grid">{% for r in requests %}
+<form method="post">{% csrf_token %}<small>{{r.status}}</small><h3>{{r.service}}</h3>{{r.user.email}} · {{r.when}} UTC · {{r.guests}} guests<p>{{r.notes}}</p>
+<input type="hidden" name="id" value="{{r.pk}}"><select aria-label="Request status" name="status"><option>{{r.status}}</option><option>Confirmed</option><option>Declined</option><option>Completed</option><option>Pending</option></select><button name="action" value="status">Update request</button>{% if r.voucher %}<p>Issued ${{r.voucher.value}} stay credit</p>{% else %}<details><summary>Stay credit</summary><label>USD (demo)<input type="number" name="value" min="1" max="500" value="25"></label><button name="action" value="credit">Issue once to guest</button></details>{% endif %}</form>
+{% empty %}No requests yet.{% endfor %}</div></section>
+<section><h2>Reservations</h2><div class="grid">{% for b in bookings %}
+<form style="scroll-margin-top:120px" id="stay-{{b.pk}}" method="post">{% csrf_token %}<small>{{b.room}} · USD {{b.total}}</small><h3>{{b.extras.guest|default:b.user.email}}</h3>
+{{b.arrival}} – {{b.departure}} · {{b.guests}} guests<p>{{b.user.email}} · {{b.method}} (demo)</p>
+<p>{% if b.extras.pickup %}Pickup · {% endif %}{% if b.extras.breakfast %}Breakfast · {% endif %}{{b.extras.service}} {{b.extras.requests}}</p>
+<input type="hidden" name="id" value="{{b.pk}}"><label>Stay<select name="stage"><option>{{b.extras.stage|default:"Reserved"}}</option><option>Reserved</option><option>Checked in</option><option>Checked out</option></select></label>
+<label>Room preparation<select name="housekeeping"><option>{{b.extras.housekeeping|default:"To clean"}}</option><option>To clean</option><option>Ready</option><option>Maintenance</option></select></label>
+<button name="action" value="stay">Save stay</button></form>{% empty %}No active bookings.{% endfor %}</div></section>
+<section><h2>Property settings</h2>
+<div class="grid"><div><h3>Brand & rates</h3><form method="post">{% csrf_token %}{{brand.as_p}}<button name="action" value="brand">Save property</button></form></div>
+<div id="catalog"><h3>Experiences</h3><a href="?add=1#catalog">Create new</a>{% for s in services %}<p><a href="?edit={{s.id}}#catalog">{{s.title}} · ${{s.price}} {% if not s.active %} (hidden){% endif %}</a></p>{% endfor %}
+<form method="post">{% csrf_token %}{{offer.as_p}}<button name="action" value="offer">{% if offer.instance.pk %}Update{% else %}Create{% endif %} experience</button></form></div></div></section></main>{% endblock %}
