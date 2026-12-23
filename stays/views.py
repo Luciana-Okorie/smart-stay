@@ -1,3 +1,4 @@
+from django.conf import settings
 from .hospitality import offers, managed
 from .models import Visit, Voucher
 import json, os, uuid, urllib.request
@@ -25,6 +26,7 @@ def api(request):
     if request.method == "GET":
         return JsonResponse(
             dict(
+                catalogOnly=settings.CATALOG_ONLY,
                 vouchers=list(Voucher.objects.filter(request__user=u,booking=None).values("hotel","code","value")) if u.is_authenticated else [],
                 returning=list(Booking.objects.filter(user=u,cancelled=False,departure__lte=date.today(),extras__stage="Checked out").values_list("hotel_id",flat=True).distinct()) if u.is_authenticated else [],
                 services=list(offers(date.today()).values("id","hotel","title","price","description")),

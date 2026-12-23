@@ -43,6 +43,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.access.HostedAccess",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -127,7 +128,7 @@ INSTALLED_APPS += ["stays"]
 ALLOWED_HOSTS = os.getenv("HOSTS", "localhost,127.0.0.1").split(",")
 DEBUG = os.getenv("DEBUG") == "1"
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-if os.getenv("PGDATABASE"):
+if os.getenv("PGDATABASE") and not (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")):
     DATABASES["default"] = dict(
         ENGINE="django.db.backends.postgresql",
         NAME=os.environ["PGDATABASE"],
@@ -158,3 +159,6 @@ if os.getenv("VELORA_PRODUCTION") == "1":
     SECRET_KEY = os.environ["SECRET_KEY"]
     DEBUG = False
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = True
+
+from .hosting import configure
+configure(globals())

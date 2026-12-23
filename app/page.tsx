@@ -117,6 +117,7 @@ type Trip = {
   cancelled: boolean;
 };
 type Data = {
+  catalogOnly?: boolean;
   returning: number[];
   vouchers: { hotel: number; code: string; value: number }[];
   managed: number[];
@@ -297,9 +298,14 @@ export default function Home() {
   }, [data]);
   const dialog = useRef<HTMLDialogElement>(null);
   async function refresh() {
-    const r: Data = await (await fetch("/api/", { cache: "no-store" })).json();
+    const response = await fetch("/api/", {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    const r: Data = await response.json();
+    if (!response.ok) throw Error("Server unavailable");
     if (!Array.isArray(r.services)) {
-      E("This server needs a restart. Open Smart Stay using start.bat.");
+      E("The booking service returned incomplete data.");
       return;
     }
     set(r);
@@ -309,7 +315,7 @@ export default function Home() {
     }
   }
   useEffect(() => {
-    refresh().catch(() => E("Start Django and open http://127.0.0.1:8000"));
+    refresh().catch(() => E("The booking service is temporarily unavailable."));
   }, []);
   useEffect(() => {
     if (modal) {
@@ -329,6 +335,10 @@ export default function Home() {
     body: object = {},
     next = (r: any) => {},
   ) {
+    if (data?.catalogOnly) {
+      location.assign("/demo.html");
+      return;
+    }
     B(true);
     E("");
     try {
@@ -340,6 +350,7 @@ export default function Home() {
       const r = await (
         await fetch("/api/", {
           method: "POST",
+          credentials: "same-origin",
           headers: { "X-CSRFToken": token, "Content-Type": "application/json" },
           body: JSON.stringify({ action, ...body }),
         })
@@ -355,7 +366,21 @@ export default function Home() {
       B(false);
     }
   }
-  if (!data) return <main>{error || "Opening Smart Stay…"}</main>;
+  if (!data)
+    return (
+      <main>
+        <h2>Smart Stay</h2>
+        <p>{error || "Opening Smart Stay…"}</p>
+        {error && (
+          <div className="row">
+            <button className="solid" onClick={() => location.reload()}>
+              Retry
+            </button>
+            <a href="/demo.html">Open interactive demo</a>
+          </div>
+        )}
+      </main>
+    );
   const t = (a: string, b: string) => (fr ? b : a);
   const money = (n: number) =>
     new Intl.NumberFormat(fr ? "fr-FR" : "en-US", {
@@ -412,6 +437,10 @@ export default function Home() {
     show("details");
   }
   function auth(next: string) {
+    if (data?.catalogOnly) {
+      location.assign("/demo.html");
+      return;
+    }
     J(next);
     show("login");
   }
@@ -673,6 +702,11 @@ export default function Home() {
   return (
     <>
       <div className="reviewBar">
+        {data.catalogOnly && (
+          <a style={{ color: "white" }} href="/demo.html">
+            Read-only catalogue · Try simulated checkout & admin ↗
+          </a>
+        )}
         {portable
           ? "Interactive demo · Sample data resets on reload"
           : "Booking demo · No real charges"}
@@ -762,7 +796,7 @@ export default function Home() {
           ) : (
             <button className="solid" onClick={() => auth("")}>
               <UserRound />
-              Sign in
+              {data.catalogOnly ? "Try demo" : "Sign in"}
             </button>
           )}
         </div>
@@ -1201,9 +1235,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-          <p>
-            © Smart Stay
-          </p>
+          <p>© Smart Stay</p>
         </footer>
       </main>
       <dialog
@@ -1748,7 +1780,11 @@ export default function Home() {
                 className="solid"
                 onClick={() => (data.email ? checkout() : auth("hold"))}
               >
-                {busy ? "Checking…" : "Continue to checkout"}
+                {busy
+                  ? "Checking…"
+                  : data.catalogOnly
+                    ? "Open checkout demo"
+                    : "Continue to checkout"}
               </button>
             </div>
           </>
@@ -1936,8 +1972,8 @@ export default function Home() {
               </p>
               <h3>WhatsApp · Preview only</h3>
               <p>
-                Smart Stay · {hotel?.name} · Check in {arrival}. Your booking ID is{" "}
-                {ref}.
+                Smart Stay · {hotel?.name} · Check in {arrival}. Your booking ID
+                is {ref}.
               </p>
               <small>Simulated messages · No WhatsApp sent</small>
             </details>

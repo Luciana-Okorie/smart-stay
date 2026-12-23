@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "bash deploy/vercel.sh",
+  "outputDirectory": "out",
+  "functions": {
+    "api/backend.py": { "includeFiles": "{core,stays}/**", "maxDuration": 30 }
+  },
+  "rewrites": [
+    { "source": "/api", "destination": "/api/backend?route=api" },
+    { "source": "/api/:path*", "destination": "/api/backend?route=api/:path*" },
+    {
+      "source": "/hotels/:path*",
+      "destination": "/api/backend?route=hotels/:path*"
+    },
+    {
+      "source": "/desk/:path*",
+      "destination": "/api/backend?route=desk/:path*"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/api/backend?route=admin/:path*"
+    },
+    {
+      "source": "/static/admin/:path*",
+      "destination": "/api/backend?route=static/admin/:path*"
+    }
+  ]
+}

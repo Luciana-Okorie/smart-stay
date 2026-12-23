@@ -6,7 +6,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 set "PY=.venv\Scripts\python.exe"
 if exist "packages\django-*.whl" (
-  "%PY%" -m pip install --no-index --find-links=packages -r requirements.txt || goto fail
+  "%PY%" -m pip install --no-index --find-links=packages Django==5.2.20 || goto fail
 ) else (
   "%PY%" -m pip install -r requirements.txt || goto fail
 )

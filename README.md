@@ -4,6 +4,14 @@ Start with the [guest and hotel walkthrough](WALKTHROUGH.md) for branded propert
 
 Smart Stay is a hotel discovery and booking demo built with Next.js, TypeScript, Django and Three.js. Search twelve sample hotels, plan a trip, explore a room and simulate checkout.
 
+## Vercel deployment
+
+The root project uses vercel.json to serve the exported Next.js files and forward /api, /hotels, /desk, /admin and admin assets to api/backend.py. Use the repository root, no custom output or install overrides. The interactive sample is also built at /demo.html.
+
+Connect a dedicated PostgreSQL database to this project. Set DATABASE_URL (or POSTGRES_URL) and a stable random Django SECRET_KEY as private server variables in Production. Use the provider's TLS connection string. Never use NEXT_PUBLIC_ for either variable. Add any extra custom domains to HOSTS, comma separated. Redeploy after changing variables. The production build applies migrations and seeds the sample catalogue. Use a separate database for preview deployments or leave their database variables unset.
+
+Check /api/health/ for mode connected and ready true. Without both variables the hosted app uses an isolated read-only catalogue. Sign-in, staff pages and writes are disabled in this mode. /demo.html uses only simulated in-browser data. The Django application uses same-origin cookie sessions with CSRF protection. Existing local SQLite rows are not uploaded.
+
 ## Windows quick start
 
 Install Python 3.12 or 3.13 and Node.js 24. From the project folder run these PowerShell commands.

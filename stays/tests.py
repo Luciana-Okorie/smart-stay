@@ -113,3 +113,35 @@ class Flow(TestCase):
         self.assertEqual(self.client.get("/api/").json()["vouchers"],[])
         self.assertEqual(self.send(action="cancel"),200)
         self.assertEqual(len(self.client.get("/api/").json()["vouchers"]),1)
+
+    def test_browser_authentication(self):
+        from django.test import Client
+        client=Client(enforce_csrf_checks=True)
+        self.assertEqual(client.get("/api/health/").json()["mode"],"connected")
+        client.get("/api/",secure=True)
+        account=dict(email="traveller@example.invalid",password="Travel-demo-123!")
+        def submit(action, **kwargs):
+            return client.post("/api/",{"action":action,**kwargs},content_type="application/json",
+                secure=True, HTTP_ORIGIN="https://testserver",HTTP_X_CSRFTOKEN=client.cookies["csrftoken"].value)
+        self.assertEqual(client.post("/api/",{},secure=True).status_code,403)
+        self.assertEqual(submit("register",**account).status_code,200)
+        self.assertEqual(client.get("/api/",secure=True).json()["email"],account["email"])
+        self.assertEqual(submit("logout").status_code,200)
+        self.assertEqual(client.get("/api/",secure=True).json()["email"],"")
+        self.assertEqual(submit("login",**account).status_code,200)
+        self.assertEqual(submit("save",hotel=1,value=True).status_code,200)
+        self.assertEqual(client.get("/api/",secure=True).json()["saved"],[1])
+        self.assertIn("no-store",client.get("/api/")["Cache-Control"])
+
+    def test_read_only_preview(self):
+        with self.settings(CATALOG_ONLY=True):
+            self.assertTrue(self.client.get("/api/").json()["catalogOnly"])
+            self.assertEqual(self.send(action="hold"),503)
+            self.assertEqual(self.client.get("/admin/").status_code,503)
+
+    def test_postgres_config(self):
+        from core.hosting import postgres
+        db=postgres("postgresql://guest:p%40ss@db.example.invalid:5432/stays?sslmode=require")
+        self.assertEqual(db["PASSWORD"],"p@ss")
+        self.assertEqual(db["NAME"],"stays")
+        self.assertEqual(db["OPTIONS"]["sslmode"],"require")

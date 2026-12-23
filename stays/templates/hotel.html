@@ -39,7 +39,7 @@
 <label>Service<select name="service"><option value="">Personal concierge</option>{% for item in services %}<option value="{{item.id}}">{{item.title}}</option>{% endfor %}</select></label>
 {{form.as_p}}<button>Send request</button></form>
 <div><h3>Your requests</h3>{% for r in requests %}<p>{{r.service}} · {{r.when}} UTC · <b>{{r.status}}</b>{% if r.voucher %} · ${{r.voucher.value}} stay credit {% if r.voucher.booking_id %}used{% else %}available at checkout{% endif %}{% endif %}</p>{% empty %}Your updates will appear here.{% endfor %}</div></div>
-{% else %}<a class="gold" href="/?stay={{h.id}}&contact=1">Sign in to request →</a>{% endif %}</section>
+{% elif catalog_only %}<a class="gold" href="/demo.html">Open interactive demo</a>{% else %}<a class="gold" href="/?stay={{h.id}}&contact=1">Sign in to request →</a>{% endif %}</section>
 </main>
 <script>
 const finder=document.querySelector('#finder');

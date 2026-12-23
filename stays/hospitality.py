@@ -1,5 +1,6 @@
 from datetime import timedelta, date
 from django import forms
+from django.conf import settings
 from django.db.models import Q, Sum, Count
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
@@ -63,7 +64,7 @@ def property_page(request, pk, room=None):
             item.service = get_object_or_404(services, pk=choice).title if choice else "Personal concierge"
             item.save()
             return redirect(f"/hotels/{pk}/#requests")
-    return render(request, "hotel.html", dict(h=h, rooms=rooms, single=room, services=services, form=form,
+    return render(request, "hotel.html", dict(h=h,catalog_only=settings.CATALOG_ONLY, rooms=rooms, single=room, services=services, form=form,
         manager=managed(user).filter(pk=pk).exists(),
         requests=h.request_set.filter(user=user).order_by("-pk")[:12] if user.is_authenticated else []))
 
